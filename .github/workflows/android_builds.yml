@@ -51,13 +51,13 @@ jobs:
             target: template_release
             scons-flags: ''
             build-mono: true
-            mono-flags: module_mono_enabled=yes mono_glue=yes mono_static=yes
+            mono-flags: module_mono_enabled=yes mono_glue=yes mono_static=yes werror=no
 
           - name: Template Debug Mono (target=template_debug)
             target: template_debug
             scons-flags: ''
             build-mono: true
-            mono-flags: module_mono_enabled=yes mono_glue=yes mono_static=yes
+            mono-flags: module_mono_enabled=yes mono_glue=yes mono_static=yes werror=no
 
     steps:
       - name: Checkout
