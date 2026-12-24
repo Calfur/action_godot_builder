@@ -69,7 +69,7 @@ jobs:
           artifacts.sort(key=lambda artifact: artifact.name.startswith(editor_prefixes))
           mono_editors = {
               "linux_x86_64": ("linux-editor", "godot.linuxbsd.editor.x86_64.mono"),
-              "windows_x86_64": ("windows-editor", "godot.windows.editor.x86_64.mono.exe"),
+              "windows_x86_64": ("windows-editor", "godot.windows.editor.x86_64.llvm.mono.exe"),
               "windows_arm64": ("windows-editor", "godot.windows.editor.arm64.llvm.mono.exe"),
               "macos_universal": ("macos-editor", "godot.macos.editor.mono.universal"),
           }
@@ -251,7 +251,7 @@ jobs:
 
           # --- Editors (non-mono) ---
           mv bin/godot.linuxbsd.editor.x86_64 bin/Godot_v${VERSION}_linux.x86_64
-          mv bin/godot.windows.editor.x86_64.exe bin/Godot_v${VERSION}_win64.exe
+          mv bin/godot.windows.editor.x86_64.llvm.exe bin/Godot_v${VERSION}_win64.exe
           mv bin/godot.windows.editor.arm64.llvm.exe bin/Godot_v${VERSION}_windows_arm64.exe
 
           echo "Non-mono editors renamed; listing bin:"
@@ -268,16 +268,16 @@ jobs:
           cp bin/godot.linuxbsd.template_debug.x86_64 "release/templates/linux_debug.x86_64"
           cp bin/godot.linuxbsd.template_release.x86_64 "release/templates/linux_release.x86_64"
           chmod +x release/templates/linux_debug.x86_64 release/templates/linux_release.x86_64
-          cp bin/godot.windows.template_debug.x86_64.exe "release/templates/windows_debug_x86_64.exe"
-          cp bin/godot.windows.template_release.x86_64.exe "release/templates/windows_release_x86_64.exe"
-          cp bin/godot.windows.template_debug.x86_32.exe "release/templates/windows_debug_x86_32.exe"
-          cp bin/godot.windows.template_release.x86_32.exe "release/templates/windows_release_x86_32.exe"
+          cp bin/godot.windows.template_debug.x86_64.llvm.exe "release/templates/windows_debug_x86_64.exe"
+          cp bin/godot.windows.template_release.x86_64.llvm.exe "release/templates/windows_release_x86_64.exe"
+          cp bin/godot.windows.template_debug.x86_32.llvm.exe "release/templates/windows_debug_x86_32.exe"
+          cp bin/godot.windows.template_release.x86_32.llvm.exe "release/templates/windows_release_x86_32.exe"
           cp bin/godot.windows.template_debug.arm64.llvm.exe "release/templates/windows_debug_arm64.exe"
           cp bin/godot.windows.template_release.arm64.llvm.exe "release/templates/windows_release_arm64.exe"
-          cp bin/godot.windows.template_debug.x86_64.console.exe "release/templates/windows_debug_x86_64_console.exe"
-          cp bin/godot.windows.template_release.x86_64.console.exe "release/templates/windows_release_x86_64_console.exe"
-          cp bin/godot.windows.template_debug.x86_32.console.exe "release/templates/windows_debug_x86_32_console.exe"
-          cp bin/godot.windows.template_release.x86_32.console.exe "release/templates/windows_release_x86_32_console.exe"
+          cp bin/godot.windows.template_debug.x86_64.llvm.console.exe "release/templates/windows_debug_x86_64_console.exe"
+          cp bin/godot.windows.template_release.x86_64.llvm.console.exe "release/templates/windows_release_x86_64_console.exe"
+          cp bin/godot.windows.template_debug.x86_32.llvm.console.exe "release/templates/windows_debug_x86_32_console.exe"
+          cp bin/godot.windows.template_release.x86_32.llvm.console.exe "release/templates/windows_release_x86_32_console.exe"
           cp bin/godot.windows.template_debug.arm64.llvm.console.exe "release/templates/windows_debug_arm64_console.exe"
           cp bin/godot.windows.template_release.arm64.llvm.console.exe "release/templates/windows_release_arm64_console.exe"
           cp bin/macos.zip "release/templates/macos.zip"
@@ -296,7 +296,7 @@ jobs:
           printf "%s" "${VERSION_CLEAN}" > release/templates/version.txt
 
           # --- Mono editors ---
-          mv bin/godot.windows.editor.x86_64.mono.exe bin/Godot_v${VERSION}_mono_win64.exe
+          mv bin/godot.windows.editor.x86_64.llvm.mono.exe bin/Godot_v${VERSION}_mono_win64.exe
           mv bin/godot.windows.editor.arm64.llvm.mono.exe bin/Godot_v${VERSION}_mono_windows_arm64.exe
           mv bin/godot.linuxbsd.editor.x86_64.mono bin/Godot_v${VERSION}_mono_linux.x86_64
 
@@ -322,10 +322,10 @@ jobs:
           cd ..
 
           # --- Mono Templates ---
-          cp bin/godot.windows.template_release.x86_64.mono.exe "release/templates_mono/windows_release_x86_64.exe"
-          cp bin/godot.windows.template_release.x86_64.mono.console.exe "release/templates_mono/windows_release_x86_64_console.exe"
-          cp bin/godot.windows.template_debug.x86_64.mono.exe "release/templates_mono/windows_debug_x86_64.exe"
-          cp bin/godot.windows.template_debug.x86_64.mono.console.exe "release/templates_mono/windows_debug_x86_64_console.exe"
+          cp bin/godot.windows.template_release.x86_64.llvm.mono.exe "release/templates_mono/windows_release_x86_64.exe"
+          cp bin/godot.windows.template_release.x86_64.llvm.mono.console.exe "release/templates_mono/windows_release_x86_64_console.exe"
+          cp bin/godot.windows.template_debug.x86_64.llvm.mono.exe "release/templates_mono/windows_debug_x86_64.exe"
+          cp bin/godot.windows.template_debug.x86_64.llvm.mono.console.exe "release/templates_mono/windows_debug_x86_64_console.exe"
           cp bin/macos_mono.zip "release/templates_mono/macos.zip"
           cp bin/godot.linuxbsd.template_release.x86_64.mono "release/templates_mono/linux_release.x86_64"
           cp bin/godot.linuxbsd.template_debug.x86_64.mono "release/templates_mono/linux_debug.x86_64"
@@ -360,7 +360,7 @@ jobs:
           body: |
             - Repo: [${{ inputs.repo }}](https://github.com/${{ inputs.repo }})
             - Base Version: ${{ inputs.tag_release }}
-            - LTO: Linux full, Windows x86/x64 full (MinGW GCC), Windows arm64 thin (llvm-mingw), macOS none, Android none, iOS none, Web thin
+            - LTO: Linux full, Windows thin (llvm-mingw), macOS none, Android none, iOS none, Web thin
             - Template Module Flags: ${{ inputs.template_module_flags }}
             - Build Branch: ${{ inputs.base-branch }}
           files: |

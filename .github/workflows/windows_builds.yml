@@ -121,9 +121,9 @@ jobs:
           - name: Editor (target=editor, arch=x86_64)
             target: editor
             scons-flags: arch=x86_64
-            compiler-flags: use_mingw=yes
-            lto: lto=full
-            toolchain: mingw-gcc
+            compiler-flags: use_mingw=yes use_llvm=yes
+            lto: lto=thin
+            toolchain: mingw-llvm
             build-mono: false
             mono-flags: ''
 
@@ -139,18 +139,18 @@ jobs:
           - name: Template (target=template_release, arch=x86_64)
             target: template_release
             scons-flags: arch=x86_64
-            compiler-flags: use_mingw=yes
-            lto: lto=full
-            toolchain: mingw-gcc
+            compiler-flags: use_mingw=yes use_llvm=yes
+            lto: lto=thin
+            toolchain: mingw-llvm
             build-mono: false
             mono-flags: ''
 
           - name: Template (target=template_release, arch=x86_32)
             target: template_release
             scons-flags: arch=x86_32
-            compiler-flags: use_mingw=yes
-            lto: lto=full
-            toolchain: mingw-gcc
+            compiler-flags: use_mingw=yes use_llvm=yes
+            lto: lto=thin
+            toolchain: mingw-llvm
             build-mono: false
             mono-flags: ''
 
@@ -166,18 +166,18 @@ jobs:
           - name: Template (target=template_debug, arch=x86_64)
             target: template_debug
             scons-flags: arch=x86_64
-            compiler-flags: use_mingw=yes
-            lto: lto=full
-            toolchain: mingw-gcc
+            compiler-flags: use_mingw=yes use_llvm=yes
+            lto: lto=thin
+            toolchain: mingw-llvm
             build-mono: false
             mono-flags: ''
 
           - name: Template (target=template_debug, arch=x86_32)
             target: template_debug
             scons-flags: arch=x86_32
-            compiler-flags: use_mingw=yes
-            lto: lto=full
-            toolchain: mingw-gcc
+            compiler-flags: use_mingw=yes use_llvm=yes
+            lto: lto=thin
+            toolchain: mingw-llvm
             build-mono: false
             mono-flags: ''
 
@@ -193,27 +193,27 @@ jobs:
           - name: Editor Mono (target=editor, arch=x86_64)
             target: editor
             scons-flags: arch=x86_64
-            compiler-flags: use_mingw=yes
-            lto: lto=full
-            toolchain: mingw-gcc
+            compiler-flags: use_mingw=yes use_llvm=yes
+            lto: lto=thin
+            toolchain: mingw-llvm
             build-mono: true
             mono-flags: module_mono_enabled=yes mono_glue=yes mono_static=yes
 
           - name: Template Mono (target=template_release, arch=x86_64)
             target: template_release
             scons-flags: arch=x86_64
-            compiler-flags: use_mingw=yes
-            lto: lto=full
-            toolchain: mingw-gcc
+            compiler-flags: use_mingw=yes use_llvm=yes
+            lto: lto=thin
+            toolchain: mingw-llvm
             build-mono: true
             mono-flags: module_mono_enabled=yes mono_glue=yes mono_static=yes
 
           - name: Template Mono (target=template_debug, arch=x86_64)
             target: template_debug
             scons-flags: arch=x86_64
-            compiler-flags: use_mingw=yes
-            lto: lto=full
-            toolchain: mingw-gcc
+            compiler-flags: use_mingw=yes use_llvm=yes
+            lto: lto=thin
+            toolchain: mingw-llvm
             build-mono: true
             mono-flags: module_mono_enabled=yes mono_glue=yes mono_static=yes
 
@@ -252,26 +252,7 @@ jobs:
           ref: ${{ inputs.tag }}
           submodules: recursive
 
-      - name: Setup MinGW-w64 GCC
-        if: matrix.toolchain == 'mingw-gcc'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            binutils-mingw-w64 \
-            gcc-mingw-w64-i686-posix \
-            g++-mingw-w64-i686-posix \
-            gcc-mingw-w64-x86-64-posix \
-            g++-mingw-w64-x86-64-posix \
-            mingw-w64-tools
-          sudo update-alternatives --set i686-w64-mingw32-gcc /usr/bin/i686-w64-mingw32-gcc-posix
-          sudo update-alternatives --set i686-w64-mingw32-g++ /usr/bin/i686-w64-mingw32-g++-posix
-          sudo update-alternatives --set x86_64-w64-mingw32-gcc /usr/bin/x86_64-w64-mingw32-gcc-posix
-          sudo update-alternatives --set x86_64-w64-mingw32-g++ /usr/bin/x86_64-w64-mingw32-g++-posix
-          i686-w64-mingw32-g++ --version
-          x86_64-w64-mingw32-g++ --version
-
       - name: Setup llvm-mingw
-        if: matrix.toolchain == 'mingw-llvm'
         run: |
           curl -L -o llvm-mingw.tar.xz https://github.com/mstorsjo/llvm-mingw/releases/download/${LLVM_MINGW_VERSION}/llvm-mingw-${LLVM_MINGW_VERSION}-ucrt-ubuntu-22.04-x86_64.tar.xz
           tar -xf llvm-mingw.tar.xz
