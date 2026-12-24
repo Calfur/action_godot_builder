@@ -1,0 +1,41 @@
+name: 📦 Release from existing run
+on:
+  workflow_dispatch:
+    inputs:
+      artifacts_run_id:
+        description: 'ID of the GHA run whose build artifacts should be released'
+        type: string
+        required: true
+      repo:
+        description: 'Repository used for the build'
+        type: string
+        default: 'calfur/godot'
+      base-branch:
+        description: 'Base branch used for the builds'
+        type: string
+        default: 'directional-light-projector-4.8.0'
+      tag:
+        description: 'tag used for the build'
+        type: string
+        default: '4.8-stable'
+      tag_release:
+        description: 'tag to use for releasing the build'
+        type: string
+        default: '4.8-stable'
+
+jobs:
+  release:
+    name: 🚀 Create Release
+    permissions:
+      contents: write
+      actions: read
+      packages: write
+    uses: ./.github/workflows/release.yml
+    with:
+      base-branch: ${{ inputs.base-branch }}
+      repo: ${{ inputs.repo }}
+      tag: ${{ inputs.tag }}
+      tag_release: ${{ inputs.tag_release }}
+      release_repo: ${{ inputs.repo }}
+      artifacts_run_id: ${{ inputs.artifacts_run_id }}
+    secrets: inherit
