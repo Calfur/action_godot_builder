@@ -33,7 +33,7 @@ env:
 jobs:
   build-linux:
     # Stay one LTS before latest to increase portability of Linux artifacts.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -120,7 +120,7 @@ jobs:
         if: matrix.build-mono
         run: |
           sudo apt-get update
-          sudo apt-get install -y mono-devel nuget
+          sudo apt-get install -y mono-devel
 
       - name: Force remove preinstalled .NET SDKs
         if: matrix.build-mono
@@ -131,7 +131,7 @@ jobs:
         if: matrix.build-mono
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.100'
+          dotnet-version: '10.0.100'
 
       - name: Free disk space on runner
         run: |
@@ -154,7 +154,7 @@ jobs:
         uses: ./.github/actions/godot-deps
         with:
           # Sync with Ensure*Version in SConstruct.
-          python-version: 3.9
+          python-version: "3.10"
           scons-version: 4.4
 
       - name: Mono compilation (pre-glue)

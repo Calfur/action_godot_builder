@@ -24,11 +24,11 @@ env:
   # Used for the cache key. Add version suffix to force clean build.
   GODOT_BASE_BRANCH: ${{ inputs.base-branch }}
   LTO: lto=none
-  SCONSFLAGS: verbose=yes warnings=extra werror=yes debug_symbols=no strict_checks=yes swappy=yes ${{ inputs.module_flags }} use_static_cpp=yes
+  SCONSFLAGS: verbose=yes warnings=extra werror=yes debug_symbols=no strict_checks=yes ${{ inputs.module_flags }} use_static_cpp=yes
 
 jobs:
   build-android:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -92,7 +92,7 @@ jobs:
         if: matrix.build-mono
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.100'
+          dotnet-version: '10.0.100'
 
       - name: Install NuGet CLI
         if: matrix.build-mono
@@ -104,8 +104,27 @@ jobs:
           chmod +x "$HOME/.local/bin/nuget" "$HOME/.local/bin/nuget.exe"
           echo "$HOME/.local/bin" >> $GITHUB_PATH
 
+      - name: Download pre-built AccessKit
+        shell: sh
+        id: accesskit-sdk
+        run: |
+          if python ./misc/scripts/install_accesskit.py; then
+            echo "ACCESSKIT_ENABLED=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::AccessKit SDK installation failed, building without AccessKit support."
+            echo "ACCESSKIT_ENABLED=no" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Download pre-built Android Swappy Frame Pacing Library
-        run: python ./misc/scripts/install_swappy_android.py
+        shell: sh
+        id: swappy-sdk
+        run: |
+          if python ./misc/scripts/install_swappy_android.py; then
+            echo "SWAPPY_ENABLED=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Swappy installation failed, building without Swappy support."
+            echo "SWAPPY_ENABLED=no" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Mono tools build (pre-glue)
         if: matrix.build-mono
@@ -122,28 +141,28 @@ jobs:
       - name: Compilation x86_64
         uses: ./.github/actions/godot-build
         with:
-          scons-flags: ${{ env.SCONSFLAGS }} ${{ matrix.scons-flags }} ${{ env.LTO }} ${{ inputs.template_module_flags }} ${{ matrix.mono-flags }} arch=x86_64
+          scons-flags: ${{ env.SCONSFLAGS }} ${{ matrix.scons-flags }} ${{ env.LTO }} ${{ inputs.template_module_flags }} ${{ matrix.mono-flags }} accesskit=${{ steps.accesskit-sdk.outputs.ACCESSKIT_ENABLED }} swappy=${{ steps.swappy-sdk.outputs.SWAPPY_ENABLED }} arch=x86_64
           platform: android
           target: ${{ matrix.target }}
 
       - name: Compilation x86
         uses: ./.github/actions/godot-build
         with:
-          scons-flags: ${{ env.SCONSFLAGS }} ${{ matrix.scons-flags }} ${{ env.LTO }} ${{ inputs.template_module_flags }} ${{ matrix.mono-flags }} arch=x86
+          scons-flags: ${{ env.SCONSFLAGS }} ${{ matrix.scons-flags }} ${{ env.LTO }} ${{ inputs.template_module_flags }} ${{ matrix.mono-flags }} accesskit=${{ steps.accesskit-sdk.outputs.ACCESSKIT_ENABLED }} swappy=${{ steps.swappy-sdk.outputs.SWAPPY_ENABLED }} arch=x86
           platform: android
           target: ${{ matrix.target }}
 
       - name: Compilation arm64
         uses: ./.github/actions/godot-build
         with:
-          scons-flags: ${{ env.SCONSFLAGS }} ${{ matrix.scons-flags }} ${{ env.LTO }} ${{ inputs.template_module_flags }} ${{ matrix.mono-flags }} arch=arm64
+          scons-flags: ${{ env.SCONSFLAGS }} ${{ matrix.scons-flags }} ${{ env.LTO }} ${{ inputs.template_module_flags }} ${{ matrix.mono-flags }} accesskit=${{ steps.accesskit-sdk.outputs.ACCESSKIT_ENABLED }} swappy=${{ steps.swappy-sdk.outputs.SWAPPY_ENABLED }} arch=arm64
           platform: android
           target: ${{ matrix.target }}
 
       - name: Compilation arm32
         uses: ./.github/actions/godot-build
         with:
-          scons-flags: ${{ env.SCONSFLAGS }} ${{ matrix.scons-flags }} ${{ env.LTO }} ${{ inputs.template_module_flags }} ${{ matrix.mono-flags }} arch=arm32 generate_apk=yes
+          scons-flags: ${{ env.SCONSFLAGS }} ${{ matrix.scons-flags }} ${{ env.LTO }} ${{ inputs.template_module_flags }} ${{ matrix.mono-flags }} accesskit=${{ steps.accesskit-sdk.outputs.ACCESSKIT_ENABLED }} swappy=${{ steps.swappy-sdk.outputs.SWAPPY_ENABLED }} arch=arm32 generate_apk=yes
           platform: android
           target: ${{ matrix.target }}
 

@@ -55,7 +55,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.100'
+          dotnet-version: '10.0.100'
 
       - name: Free disk space on runner
         run: |
@@ -310,7 +310,7 @@ jobs:
         if: matrix.build-mono
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.100'
+          dotnet-version: '10.0.100'
 
       - name: Download Mono glue
         if: matrix.build-mono
@@ -345,11 +345,6 @@ jobs:
             echo "::warning::ANGLE SDK installation failed, building without ANGLE support."
             echo "ANGLE_ENABLED=no" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Download WinRT components
-        shell: sh
-        run: python ./misc/scripts/install_winrt.py
-        continue-on-error: true
 
       - name: Download pre-built AccessKit
         shell: sh
