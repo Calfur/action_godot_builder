@@ -101,6 +101,7 @@ jobs:
 
       - name: Setup Vulkan SDK
         run: |
+          sed -i '' 's/--confirm-command install$/--confirm-command install com.lunarg.vulkan.core com.lunarg.vulkan.moltenvk/' misc/scripts/install_vulkan_sdk_macos.sh
           sh misc/scripts/install_vulkan_sdk_macos.sh
 
       # https://docs.github.com/en/actions/deployment/deploying-xcode-applications/installing-an-apple-certificate-on-macos-runners-for-xcode-development
